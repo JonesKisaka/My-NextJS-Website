@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import SiteNav from './components/SiteNav'
 
 export default function Homepage() {
   useEffect(() => {
@@ -24,37 +25,40 @@ export default function Homepage() {
 
   return (
     <>
-      {/* NAV */}
-      <nav>
-        <ul>
-          <li><Link href="/projects">Projects</Link></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#writing">Writing</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
+      <SiteNav />
 
       {/* HERO */}
       <section className="hero">
         <div className="hero-inner">
           <div className="hero-content">
             <div className="hero-text">
-              <h2 className="hero-name">Jones Kisaka</h2>
-              <div className="hero-tag">Embedded Systems Engineer</div>
+              <h2 className="hero-name">Hi, I&apos;m Jones Kisaka 👋</h2>
+              <div className="hero-tag">Software Engineer · Full-Stack &amp; DevOps</div>
               <h1>
-                I design the hardware <em>&amp;</em><br />
-                write the software<br />
-                that runs on it.
+                I build software and the <em>pipelines that ship it</em>, from the cloud down
+                to the silicon.
               </h1>
               <p className="hero-desc">
-                From PCB schematics to kernel drivers — I build connected systems at the
-                intersection of hardware and low-level software. Specialising in IoT,
-                RISC-V, and wireless communication.
+                I build production web platforms in Next.js and Supabase, automate their delivery
+                with CI/CD, Docker and GitOps on Kubernetes, and manage their infrastructure as
+                code. I started in embedded systems (Linux drivers, RISC-V, Zephyr) and still
+                bring that low-level rigour to everything I ship.
               </p>
               <div className="hero-links">
                 <Link href="/projects" className="btn primary">View Projects</Link>
+                <a href="https://github.com/JonesKisaka" className="btn" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="#contact" className="btn">Get in Touch</a>
+              </div>
+              <div className="stack-strip">
+                <span>TypeScript</span>
+                <span>Next.js</span>
+                <span>Supabase</span>
+                <span>Docker</span>
+                <span>Kubernetes</span>
+                <span>Flux</span>
+                <span>Terraform</span>
+                <span>GitHub Actions</span>
+                <span>Linux</span>
               </div>
             </div>
             <div className="hero-photo">
@@ -69,50 +73,121 @@ export default function Homepage() {
             </div>
           </div>
         </div>
-        <div className="circuit-line" />
+      </section>
+
+      {/* FEATURED PROJECTS */}
+      <section id="featured" style={{ background: 'var(--surface)' }}>
+        <div className="section-inner section-inner--wide">
+          <div className="section-label">{'// Selected Work'}</div>
+          <h2 className="section-title">Featured Projects</h2>
+
+          <div className="featured-grid">
+            <Link href="/projects#lyfeytech-platform" className="featured-card reveal">
+              <div className="featured-kicker">Full-Stack · LyfeyTech</div>
+              <h3>LyfeyTech Academy Platform</h3>
+              <p>
+                A production course platform for networking certifications, with Supabase auth and
+                Postgres, Paystack and PayPal checkout with verified webhooks, Redis rate limiting,
+                Turnstile bot protection and Sentry observability.
+              </p>
+              <div className="tech-tags">
+                <span className="tech-tag">Next.js 16</span>
+                <span className="tech-tag">Supabase</span>
+                <span className="tech-tag">Paystack</span>
+                <span className="tech-tag">Upstash Redis</span>
+              </div>
+              <span className="featured-more">Read the breakdown →</span>
+            </Link>
+
+            <Link href="/projects#lyfeytech-gitops" className="featured-card reveal">
+              <div className="featured-kicker">DevOps · LyfeyTech</div>
+              <h3>GitOps Delivery to a Raspberry Pi k3s Cluster</h3>
+              <p>
+                Every merge to main builds a multi-arch image to GHCR. Flux image automation then
+                picks it up, commits the new tag and rolls it out with zero downtime. Secrets are
+                encrypted in Git with SOPS and age.
+              </p>
+              <div className="tech-tags">
+                <span className="tech-tag">GitHub Actions</span>
+                <span className="tech-tag">Flux CD</span>
+                <span className="tech-tag">k3s</span>
+                <span className="tech-tag">SOPS</span>
+              </div>
+              <span className="featured-more">Read the breakdown →</span>
+            </Link>
+
+            <Link href="/projects#a1" className="featured-card reveal">
+              <div className="featured-kicker">Systems · Abstract Machines</div>
+              <h3>A1 — RISC-V Linux Driver Bring-Up</h3>
+              <p>
+                Ported Espressif&apos;s ESP-Hosted Wi-Fi driver to the BeagleV-Fire, debugging device
+                tree, gpiolib numbering and IRQ routing until a real <code>wlan0</code> came up
+                on a board it was never written for.
+              </p>
+              <div className="tech-tags">
+                <span className="tech-tag">Linux Kernel</span>
+                <span className="tech-tag">C</span>
+                <span className="tech-tag">Device Tree</span>
+                <span className="tech-tag">RISC-V</span>
+              </div>
+              <span className="featured-more">Read the breakdown →</span>
+            </Link>
+          </div>
+
+          <div className="section-footer-link">
+            <Link href="/projects" className="btn">See all projects</Link>
+          </div>
+        </div>
       </section>
 
       {/* SKILLS */}
-      <section id="skills" style={{ background: 'var(--surface)' }}>
-        <div className="section-inner">
+      <section id="skills">
+        <div className="section-inner section-inner--wide">
           <div className="section-label">{'// Capabilities'}</div>
           <h2 className="section-title">Skills &amp; Tools</h2>
 
           <div className="skills-grid">
-            <div className="skill-group reveal">
-              <h3>Hardware Design</h3>
-              <SkillRow label="PCB Design (KiCad)" level={5} />
-              <SkillRow label="Schematic Capture" level={5} />
-              <SkillRow label="Power Supply Design" level={3} />
-              <SkillRow label="Signal Integrity" level={3} />
-            </div>
-
-            <div className="skill-group reveal">
-              <h3>Embedded Software</h3>
-              <SkillRow label="C / C++" level={4} />
-              <SkillRow label="Linux Kernel / Drivers" level={5} />
-              <SkillRow label="Zephyr RTOS" level={5} />
-              <SkillRow label="Python" level={4} />
-            </div>
-
-            <div className="skill-group reveal">
-              <h3>Protocols &amp; Connectivity</h3>
-              <SkillRow label="SPI / I²C / UART" level={4} />
-              <SkillRow label="LoRa / NB-IoT" level={3} />
-              <SkillRow label="WiFi / BLE" level={4} />
-              <SkillRow label="wireless M-Bus" level={3} />
-            </div>
+            <SkillGroup
+              title="Languages"
+              items={['TypeScript', 'JavaScript', 'C / C++', 'Python', 'SQL', 'Bash', 'Lua']}
+            />
+            <SkillGroup
+              title="Web & Backend"
+              items={['Next.js', 'React', 'Node.js', 'Supabase', 'PostgreSQL', 'Row-Level Security', 'REST APIs', 'Webhooks', 'Tailwind CSS']}
+            />
+            <SkillGroup
+              title="Cloud & DevOps"
+              items={['Docker', 'Kubernetes (k3s)', 'Flux CD', 'GitHub Actions', 'GHCR', 'Terraform', 'AWS (S3)', 'Vercel', 'SOPS / age', 'Ansible', 'Sentry', 'Dependabot']}
+            />
+            <SkillGroup
+              title="Embedded & Systems"
+              items={['Linux Kernel / Drivers', 'Zephyr RTOS', 'Buildroot', 'ESP-IDF', 'RISC-V', 'SPI / I²C / UART', 'WiFi / BLE / NB-IoT', 'KiCad PCB Design']}
+            />
           </div>
         </div>
       </section>
 
       {/* EXPERIENCE */}
-      <section id="experience">
+      <section id="experience" style={{ background: 'var(--surface)' }}>
         <div className="section-inner">
           <div className="section-label">{'// Background'}</div>
           <h2 className="section-title">Experience</h2>
 
           <div className="timeline">
+            <div className="timeline-item reveal">
+              <div className="timeline-date">2026 — Present</div>
+              <h3>LyfeyTech Technologies</h3>
+              <div className="role">Software &amp; DevOps Engineer</div>
+              <p>
+                Lead engineer on the LyfeyTech Academy platform at lyfeytech.co.ke. I own the
+                backend (Supabase schema, auth, payments, email, rate limiting) and the whole
+                delivery path: CI gates, multi-arch Docker builds to GHCR, GitOps deployment to a
+                k3s cluster with Flux, and Terraform for the Vercel and GitHub configuration. I
+                also review and merge a collaborator&apos;s frontend work through a PR-based
+                workflow with Dependabot keeping the dependencies current.
+              </p>
+            </div>
+
             <div className="timeline-item reveal">
               <div className="timeline-date">2025 — 2026</div>
               <h3>Abstract Machines &amp; Ultraviolet</h3>
@@ -153,7 +228,7 @@ export default function Homepage() {
       </section>
 
       {/* WRITING */}
-      <section id="writing" style={{ background: 'var(--surface)' }}>
+      <section id="writing">
         <div className="section-inner">
           <div className="section-label">{'// Technical Writing'}</div>
           <h2 className="section-title">Blog &amp; Articles</h2>
@@ -217,19 +292,19 @@ export default function Homepage() {
       </section>
 
       <footer>
-        <p>&copy; 2026 Jones Kisaka — Built with precision.</p>
+        <p>&copy; 2026 Jones Kisaka — Built with Next.js.</p>
       </footer>
     </>
   )
 }
 
-function SkillRow({ label, level }: { label: string; level: number }) {
+function SkillGroup({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="skill-item">
-      {label}
-      <div className="skill-level">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <span key={n} className={`skill-dot${n <= level ? ' filled' : ''}`} />
+    <div className="skill-group reveal">
+      <h3>{title}</h3>
+      <div className="chip-list">
+        {items.map((item) => (
+          <span key={item} className="chip">{item}</span>
         ))}
       </div>
     </div>

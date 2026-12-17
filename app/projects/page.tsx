@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import SiteNav from '../components/SiteNav'
 
 export default function ProjectsPage() {
   useEffect(() => {
@@ -24,33 +24,319 @@ export default function ProjectsPage() {
 
   return (
     <>
-      {/* NAV */}
-      <nav>
-        <ul>
-          <li><Link href="/">Home</Link></li>
-          <li><Link href="/projects">Projects</Link></li>
-          <li><Link href="/#skills">Skills</Link></li>
-          <li><Link href="/#experience">Experience</Link></li>
-          <li><Link href="/#writing">Writing</Link></li>
-          <li><Link href="/#contact">Contact</Link></li>
-        </ul>
-      </nav>
+      <SiteNav active="projects" />
 
       {/* PROJECTS */}
       <section id="projects">
-        <div className="section-inner">
+        <div className="section-inner section-inner--wide">
           <div className="section-label">{'// Featured Work'}</div>
           <h2 className="section-title">Projects</h2>
           <p className="projects-intro">
-            A selection of systems work spanning the Linux device-driver stack, RISC-V board
-            bring-up, RTOS firmware, and protocol decoding. The write-ups below focus on the
-            kernel-level engineering — device tree, the GPIO and SPI subsystems, interrupt
-            routing, and driver instrumentation — rather than the end product.
+            Two tracks of work. On the software side: a production web platform for LyfeyTech and
+            the CI/CD, GitOps and infrastructure-as-code that ships it. On the systems side:
+            Linux device-driver bring-up, RISC-V gateways, RTOS firmware and protocol decoding.
+            Each card has a full technical breakdown.
           </p>
+
+          <div className="group-jump">
+            <a href="#software">Software &amp; DevOps</a>
+            <a href="#embedded">Embedded &amp; Systems</a>
+          </div>
+
+          {/* ════════ SOFTWARE & DEVOPS ════════ */}
+          <div className="project-group" id="software">
+            <div className="project-group-head">
+              <h3>Software &amp; DevOps — LyfeyTech</h3>
+              <span>2026 · lyfeytech.co.ke</span>
+            </div>
+
+            <div className="projects-grid">
+              {/* ── LyfeyTech platform ── */}
+              <div className="project-card reveal project-card--wide" id="lyfeytech-platform">
+                <span className="project-status status-active">Live</span>
+                <h3>LyfeyTech Academy — Course &amp; Payments Platform</h3>
+                <div className="project-org">
+                  <span className="org-name">@ LyfeyTech Technologies</span>
+                  <span className="org-sep">/</span>
+                  <span className="org-tag private">Private Repo</span>
+                </div>
+                <p>
+                  A full-stack training platform for MikroTik, Huawei and Nokia networking
+                  certifications, with a catalogue of live and recorded courses, checkout, a
+                  course player and an admin dashboard. I built the backend and its integrations:
+                  the Supabase schema and auth, Paystack and PayPal payments, transactional email,
+                  rate limiting, bot protection and error monitoring. I also run the PR workflow
+                  with a frontend collaborator.
+                </p>
+                <div className="tech-tags">
+                  <span className="tech-tag">Next.js 16</span>
+                  <span className="tech-tag">React 19</span>
+                  <span className="tech-tag">TypeScript</span>
+                  <span className="tech-tag">Supabase Auth</span>
+                  <span className="tech-tag">PostgreSQL + RLS</span>
+                  <span className="tech-tag">Paystack</span>
+                  <span className="tech-tag">PayPal</span>
+                  <span className="tech-tag">Upstash Redis</span>
+                  <span className="tech-tag">Cloudflare Turnstile</span>
+                  <span className="tech-tag">Resend</span>
+                  <span className="tech-tag">Sentry</span>
+                </div>
+
+                <details className="project-deepdive">
+                  <summary>Full Technical Breakdown</summary>
+                  <div className="deepdive-body">
+                    <h4>Data model and auth</h4>
+                    <p>
+                      The academy schema covers profiles, trainers, courses, commerce and
+                      learning. It is built up through versioned Supabase migrations, with
+                      row-level security on the tables and storage buckets for lesson resources
+                      and course media. Auth forms use Supabase Auth with separate browser-side
+                      and server-side clients, so privileged keys never reach the browser. Public
+                      read endpoints serve course data as JSON, and seed data keeps local
+                      environments reproducible.
+                    </p>
+
+                    <h4>Payments you can trust</h4>
+                    <p>
+                      Orders are fulfilled only after Paystack confirms money moved: either the
+                      server verifies the transaction directly, or a webhook arrives with a valid
+                      HMAC-SHA512 signature, checked with a constant-time compare. The browser is
+                      never trusted. Completion runs as a single database transaction
+                      (<code>complete_order</code>) that is safe to call twice, so the webhook and
+                      the verify call can race and the student still gets exactly one enrolment
+                      and one confirmation email.
+                    </p>
+                    <pre className="deepdive-code">{`// Called from the verify endpoint or the verified webhook,
+// whichever arrives first. Never from anything the browser says.
+const { data: completedNow } = await admin.rpc("complete_order", {
+  p_order_id: orderId,
+  p_capture_id: String(transaction.id),
+  p_amount_cents: transaction.amount,
+  p_currency: transaction.currency,
+});
+if (completedNow) await sendEmail("enrolment-confirmation", orderId);`}</pre>
+
+                    <h4>Abuse protection</h4>
+                    <p>
+                      Public forms are rate-limited per IP with an Upstash Redis sliding window,
+                      because serverless instances can&apos;t share an in-memory counter. Cloudflare
+                      Turnstile screens bots. The limiter fails open after a 2&nbsp;s timeout so a
+                      Redis outage doesn&apos;t lock out real visitors. In production it fails
+                      closed if it is unconfigured, so a missing setting gets noticed.
+                    </p>
+
+                    <h4>Observability and maintenance</h4>
+                    <p>
+                      Sentry covers the client, server and edge runtimes, with session replay
+                      allowed through a strict content security policy. Dependabot opens grouped
+                      weekly PRs for npm and GitHub Actions, and every PR passes lint, type check,
+                      tests and a production build before it can merge.
+                    </p>
+                  </div>
+                </details>
+
+                <div className="card-links">
+                  <a href="https://lyfeytech.co.ke" className="card-link-btn" target="_blank" rel="noopener noreferrer">
+                    <GlobeIcon />
+                    <span>lyfeytech.co.ke</span>
+                  </a>
+                  <span className="card-private" aria-label="Private repository at LyfeyTech">
+                    <GitHubIcon />
+                    <span>Private repository · LyfeyTech</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="projects-grid projects-grid--two" style={{ marginTop: '1.5rem' }}>
+              {/* ── CI/CD ── */}
+              <div className="project-card reveal" id="lyfeytech-ci">
+                <span className="project-status status-active">Running</span>
+                <h3>CI/CD: Multi-Arch Container Builds to GHCR</h3>
+                <div className="project-org">
+                  <span className="org-name">@ LyfeyTech Technologies</span>
+                </div>
+                <div className="pipeline">
+                  <span>PR</span><i>→</i><span>lint · tsc · test · build</span><i>→</i>
+                  <span>merge</span><i>→</i><span>buildx amd64 + arm64</span><i>→</i><span>GHCR</span>
+                </div>
+                <p>
+                  I containerised the Next.js app as a multi-stage, standalone Docker image that
+                  runs as a non-root user. GitHub Actions reuses the CI workflow as a gate, then
+                  builds for <code>linux/amd64</code> and <code>linux/arm64</code> with QEMU and
+                  Buildx and pushes to GHCR with sortable, Flux-friendly tags.
+                </p>
+                <div className="tech-tags">
+                  <span className="tech-tag">GitHub Actions</span>
+                  <span className="tech-tag">Docker Buildx</span>
+                  <span className="tech-tag">QEMU</span>
+                  <span className="tech-tag">GHCR</span>
+                  <span className="tech-tag">Docker Compose</span>
+                </div>
+
+                <details className="project-deepdive">
+                  <summary>Full Technical Breakdown</summary>
+                  <div className="deepdive-body">
+                    <h4>Secrets stay out of image layers</h4>
+                    <p>
+                      Next.js inlines public config at build time, so the build needs real values.
+                      These come from one <code>BUILD_ENV_FILE</code> secret, written to the
+                      runner&apos;s temp directory and mounted with{' '}
+                      <code>--mount=type=secret</code>. Only an allow-list of public keys is
+                      exported, so nothing ends up in an image layer, and the file is deleted in an{' '}
+                      <code>if: always()</code> step.
+                    </p>
+                    <h4>Cache that notices config changes</h4>
+                    <p>
+                      Builds use the GitHub Actions layer cache. A SHA-256 fingerprint of the env
+                      file is passed as a build arg, so changing a config value busts exactly the
+                      right layer instead of shipping a stale bundle.
+                    </p>
+                    <h4>Tags designed for automation</h4>
+                    <pre className="deepdive-code">{`tags: |
+  type=sha,format=short
+  type=raw,value=main-{{date 'YYYYMMDDHHmmss'}}-{{sha}},enable={{is_default_branch}}
+  type=semver,pattern={{version}}
+  type=semver,pattern={{major}}.{{minor}}`}</pre>
+                    <p>
+                      The timestamped <code>main-*</code> tag sorts numerically, which is what
+                      the Flux image policy on the cluster keys off.
+                    </p>
+                  </div>
+                </details>
+              </div>
+
+              {/* ── GitOps ── */}
+              <div className="project-card reveal" id="lyfeytech-gitops">
+                <span className="project-status status-active">Running</span>
+                <h3>GitOps on a Raspberry Pi k3s Cluster</h3>
+                <div className="project-org">
+                  <span className="org-name">@ LyfeyTech · Home Lab</span>
+                </div>
+                <div className="pipeline">
+                  <span>GHCR</span><i>→</i><span>ImagePolicy</span><i>→</i>
+                  <span>commit tag</span><i>→</i><span>Kustomization</span><i>→</i><span>rollout</span>
+                </div>
+                <p>
+                  A self-hosted deployment target for the platform: k3s on a Raspberry Pi 4,
+                  reconciled by Flux v2 from a Git repo. Flux watches GHCR, writes the newest
+                  image tag back into the manifests and applies them, so a merge to main
+                  reaches the cluster with no manual steps.
+                </p>
+                <div className="tech-tags">
+                  <span className="tech-tag">Kubernetes</span>
+                  <span className="tech-tag">k3s</span>
+                  <span className="tech-tag">Flux CD</span>
+                  <span className="tech-tag">Kustomize</span>
+                  <span className="tech-tag">Traefik</span>
+                  <span className="tech-tag">SOPS + age</span>
+                  <span className="tech-tag">Raspberry Pi</span>
+                </div>
+
+                <details className="project-deepdive">
+                  <summary>Full Technical Breakdown</summary>
+                  <div className="deepdive-body">
+                    <h4>Image automation loop</h4>
+                    <p>
+                      An <code>ImageRepository</code> polls GHCR every 2 minutes. An{' '}
+                      <code>ImagePolicy</code> filters for <code>main-&lt;timestamp&gt;-&lt;sha&gt;</code>{' '}
+                      and picks the newest numerically. An <code>ImageUpdateAutomation</code>{' '}
+                      rewrites the tag at a marker in <code>deployment.yaml</code> and pushes the
+                      commit, so Git stays the single source of truth for what is running.
+                    </p>
+                    <pre className="deepdive-code">{`image: ghcr.io/joneskisaka/lyfeytech-ui:main-20261211224313-a79dce4 # {"$imagepolicy": "flux-system:lyfeytech-ui"}`}</pre>
+                    <h4>Zero-downtime rollouts</h4>
+                    <p>
+                      Two replicas with a <code>maxUnavailable: 0</code> / <code>maxSurge: 1</code>{' '}
+                      rolling update, a ClusterIP service and a Traefik ingress. Runtime config
+                      comes from a ConfigMap and Secret injected with <code>envFrom</code>, so the
+                      same image runs on Vercel and on the Pi.
+                    </p>
+                    <h4>Secrets in Git, safely</h4>
+                    <p>
+                      Secrets are committed only in encrypted form. SOPS with an age key encrypts
+                      just the <code>data</code>/<code>stringData</code> fields, and Flux&apos;s
+                      kustomize-controller decrypts them in-cluster. The plaintext file is
+                      gitignored, with a <code>secret.example.yaml</code> documenting the shape.
+                    </p>
+                  </div>
+                </details>
+              </div>
+
+              {/* ── Terraform ── */}
+              <div className="project-card reveal" id="lyfeytech-iac">
+                <span className="project-status status-ongoing">In Progress</span>
+                <h3>Infrastructure as Code with Terraform</h3>
+                <div className="project-org">
+                  <span className="org-name">@ LyfeyTech Technologies</span>
+                </div>
+                <p>
+                  The platform&apos;s Vercel project, environment variables and GitHub repository
+                  settings were configured by hand. I brought them under Terraform by importing
+                  the live resources, so the configuration is reviewable, reproducible and
+                  protected from drift. State is stored remotely in S3 with native state locking.
+                </p>
+                <div className="tech-tags">
+                  <span className="tech-tag">Terraform</span>
+                  <span className="tech-tag">Vercel Provider</span>
+                  <span className="tech-tag">GitHub Provider</span>
+                  <span className="tech-tag">AWS S3 Backend</span>
+                </div>
+
+                <details className="project-deepdive">
+                  <summary>Full Technical Breakdown</summary>
+                  <div className="deepdive-body">
+                    <h4>Import, don&apos;t recreate</h4>
+                    <p>
+                      Terraform <code>import</code> blocks with config generation pulled the
+                      existing Vercel project (framework, Node version, Git integration, fork
+                      protection) and the GitHub repository into code without touching
+                      production. Sensitive env values stay write-only and are never stored in
+                      the config.
+                    </p>
+                    <h4>Remote state</h4>
+                    <pre className="deepdive-code">{`backend "s3" {
+  key          = "vercel/terraform.tfstate"
+  use_lockfile = true   # S3-native locking, no DynamoDB table
+}`}</pre>
+                  </div>
+                </details>
+              </div>
+
+              {/* ── Repo workflow ── */}
+              <div className="project-card reveal">
+                <span className="project-status status-active">Running</span>
+                <h3>Team Workflow &amp; Supply-Chain Hygiene</h3>
+                <div className="project-org">
+                  <span className="org-name">@ LyfeyTech Technologies</span>
+                </div>
+                <p>
+                  I set up how the two-person team ships: feature branches per developer,
+                  PR templates, required CI checks and conventional commits. Dependabot raises
+                  grouped minor and patch updates for npm and GitHub Actions. About 50 PRs have
+                  been reviewed and merged this way, keeping the platform on current Next.js,
+                  React and Actions releases.
+                </p>
+                <div className="tech-tags">
+                  <span className="tech-tag">GitHub PRs</span>
+                  <span className="tech-tag">Dependabot</span>
+                  <span className="tech-tag">Code Review</span>
+                  <span className="tech-tag">Conventional Commits</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ════════ EMBEDDED & SYSTEMS ════════ */}
+          <div className="project-group" id="embedded">
+            <div className="project-group-head">
+              <h3>Embedded &amp; Systems</h3>
+              <span>Linux kernel · RISC-V · RTOS · hardware</span>
+            </div>
 
           <div className="projects-grid">
             {/* ── A1 — kernel-heavy showcase ── */}
-            <div className="project-card reveal project-card--wide">
+            <div className="project-card reveal project-card--wide" id="a1">
               <div className="project-card-inner">
                 <div className="project-card-text">
                   <span className="project-status status-active">Active</span>
@@ -404,11 +690,12 @@ rx: 00000000: 01 80 00 00 0f 80 06 00 ...   /* framed but corrupt → SI/clock *
               </div>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
       <footer>
-        <p>&copy; 2026 Jones Kisaka — Built with precision.</p>
+        <p>&copy; 2026 Jones Kisaka — Built with Next.js.</p>
       </footer>
     </>
   )
@@ -436,6 +723,15 @@ function ImageCarousel({ images }: { images: { src: string; alt: string }[] }) {
       </div>
       <p className="carousel-caption">{images[index].alt}</p>
     </div>
+  )
+}
+
+function GlobeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
   )
 }
 
