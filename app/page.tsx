@@ -82,7 +82,7 @@ export default function Homepage() {
           <h2 className="section-title">Featured Projects</h2>
 
           <div className="featured-grid">
-            <Link href="/projects#lyfeytech-platform" className="featured-card reveal">
+            <Link href="/projects/lyfeytech-platform" className="featured-card reveal">
               <div className="featured-kicker">Full-Stack · LyfeyTech</div>
               <h3>LyfeyTech Academy Platform</h3>
               <p>
@@ -99,7 +99,7 @@ export default function Homepage() {
               <span className="featured-more">Read the breakdown →</span>
             </Link>
 
-            <Link href="/projects#lyfeytech-gitops" className="featured-card reveal">
+            <Link href="/projects/lyfeytech-gitops" className="featured-card reveal">
               <div className="featured-kicker">DevOps · LyfeyTech</div>
               <h3>GitOps Delivery to a Raspberry Pi k3s Cluster</h3>
               <p>
@@ -116,7 +116,7 @@ export default function Homepage() {
               <span className="featured-more">Read the breakdown →</span>
             </Link>
 
-            <Link href="/projects#a1" className="featured-card reveal">
+            <Link href="/projects/a1" className="featured-card reveal">
               <div className="featured-kicker">Systems · Abstract Machines</div>
               <h3>A1 — RISC-V Linux Driver Bring-Up</h3>
               <p>
